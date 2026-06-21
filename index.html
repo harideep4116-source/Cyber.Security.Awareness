@@ -1,0 +1,982 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Shield: Kids Cyber Security Awareness</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Urbanist:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- DESIGN SYSTEM & CSS VARIABLES --- */
+        :root {
+            --bg-deep: #0a0f24;
+            --bg-surface: rgba(16, 24, 48, 0.75);
+            --primary: #00f0ff;
+            --primary-glow: rgba(0, 240, 255, 0.4);
+            --accent: #bd00ff;
+            --text-main: #ffffff;
+            --text-muted: #8fa0dd;
+            --success: #00ff87;
+            --error: #ff3e6c;
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --font-heading: 'Space Grotesk', sans-serif;
+            --font-body: 'Urbanist', sans-serif;
+        }
+
+        /* --- GLOBAL RESETS & STYLES --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 240, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(189, 0, 255, 0.05) 0%, transparent 40%);
+        }
+
+        /* --- BACKGROUND MATRIX ANIMATION CANVAS --- */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        /* --- TOP PROGRESS BAR --- */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            z-index: 1000;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 14.28%; /* 1/7th initially */
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            box-shadow: 0 0 10px var(--primary);
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- MAIN CONTAINER & APP STRUCTURE --- */
+        .app-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* --- GLASSMORPHISM CARD STYLE --- */
+        .glass-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -50%;
+            width: 200%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.03), transparent);
+            transform: skewX(-30deg);
+            pointer-events: none;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1 {
+            font-family: var(--font-heading);
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #ffffff 30%, var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-family: var(--font-heading);
+            font-size: 2.2rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        /* --- BUTTONS SYSTEM --- */
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(0, 240, 255, 0.2));
+            border: 1px solid var(--primary);
+            color: var(--text-main);
+            padding: 14px 28px;
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            color: var(--bg-deep);
+            box-shadow: 0 0 20px var(--primary-glow);
+            transform: translateY(-3px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-muted);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border-color: var(--text-muted);
+            box-shadow: none;
+        }
+
+        .btn-disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* --- HERO & ANIMATED SHIELD ELEMENTS --- */
+        .shield-wrapper {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 30px auto;
+        }
+
+        .shield-icon {
+            font-size: 5.5rem;
+            color: var(--primary);
+            animation: pulseShield 3s infinite alternate;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+        }
+
+        .shield-pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: var(--primary-glow);
+            filter: blur(20px);
+            animation: radarGlow 3s infinite ease-out;
+            z-index: 1;
+        }
+
+        @keyframes pulseShield {
+            0% { transform: translate(-50%, -50%) scale(1); filter: drop-shadow(0 0 5px var(--primary-glow)); }
+            100% { transform: translate(-50%, -50%) scale(1.05); filter: drop-shadow(0 0 25px var(--primary)); }
+        }
+
+        @keyframes radarGlow {
+            0% { transform: scale(0.6); opacity: 0.8; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+
+        /* --- GRID SYSTEM & CARDS (PAGE 2 & 3) --- */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1max));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 25px;
+            transition: all 0.4s ease;
+        }
+
+        .feature-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            background: rgba(0, 240, 255, 0.05);
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .feature-card:hover i {
+            transform: scale(1.15);
+        }
+
+        /* --- THREATS GRID (PAGE 3 SPECIFIC) --- */
+        .threats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .threat-card {
+            background: rgba(255, 62, 108, 0.03);
+            border: 1px solid rgba(255, 62, 108, 0.15);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: left;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .threat-card i {
+            font-size: 2rem;
+            color: var(--error);
+            margin-bottom: 15px;
+        }
+
+        .threat-card h3 {
+            font-family: var(--font-heading);
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .threat-card:hover {
+            background: rgba(255, 62, 108, 0.08);
+            border-color: var(--error);
+            box-shadow: 0 10px 20px rgba(255, 62, 108, 0.1);
+            transform: translateY(-5px);
+        }
+
+        /* --- TIPS LIST (PAGE 4) --- */
+        .tips-container {
+            max-width: 650px;
+            margin: 30px auto;
+            text-align: left;
+        }
+
+        .tip-item {
+            background: rgba(0, 255, 135, 0.03);
+            border: 1px solid rgba(0, 255, 135, 0.15);
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: transform 0.2s ease;
+        }
+
+        .tip-item:hover {
+            transform: translateX(5px);
+            background: rgba(0, 255, 135, 0.06);
+            border-color: var(--success);
+        }
+
+        .tip-icon {
+            background: rgba(0, 255, 135, 0.2);
+            color: var(--success);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .tip-text h3 {
+            font-size: 1.1rem;
+            margin-bottom: 3px;
+        }
+
+        .tip-text p {
+            margin-bottom: 0;
+            font-size: 0.95rem;
+        }
+
+        /* --- INTERACTIVE SCENARIOS (PAGE 5) --- */
+        .scenario-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            margin: 25px 0;
+        }
+
+        .scenario-graphic {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            font-family: monospace;
+            text-align: left;
+            border-left: 4px solid var(--accent);
+            margin-bottom: 25px;
+            color: #d1d5db;
+        }
+
+        .choice-btn {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 16px 24px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .choice-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--text-muted);
+        }
+
+        .choice-btn.correct {
+            background: rgba(0, 255, 135, 0.15) !important;
+            border-color: var(--success) !important;
+            color: var(--success);
+        }
+
+        .choice-btn.incorrect {
+            background: rgba(255, 62, 108, 0.15) !important;
+            border-color: var(--error) !important;
+            color: var(--error);
+        }
+
+        .feedback-text {
+            margin-top: 15px;
+            font-weight: 600;
+            min-height: 24px;
+        }
+
+        /* --- QUIZ MODULE (PAGE 6) --- */
+        .quiz-timeline {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .quiz-step {
+            width: 40px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+
+        .quiz-step.active {
+            background: var(--primary);
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        /* --- FINAL REWARD BADGE (PAGE 7) --- */
+        .badge-container {
+            margin: 30px 0;
+        }
+
+        .badge-icon {
+            font-size: 6rem;
+            animation: floatBadge 4s ease-in-out infinite;
+        }
+
+        @keyframes floatBadge {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(3deg); }
+        }
+
+        .score-display {
+            font-size: 2rem;
+            font-family: var(--font-heading);
+            font-weight: bold;
+            color: var(--primary);
+            margin-top: 10px;
+        }
+
+        /* --- FOOTER PROJECT META --- */
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9rem;
+            color: rgba(143, 160, 221, 0.6);
+            border-top: 1px solid rgba(255, 255, 255, 0.02);
+            background: rgba(5, 8, 18, 0.6);
+        }
+
+        /* --- VISUAL INTERACTIVE ACCENTS --- */
+        .pulse-question {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #fff;
+            background: rgba(189, 0, 25ff, 0.1);
+            padding: 15px 25px;
+            border-radius: 30px;
+            display: inline-block;
+            margin: 20px 0;
+            border: 1px dashed var(--accent);
+        }
+
+        /* --- MODAL DIALOGS --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(5, 8, 18, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active { display: flex; }
+
+        /* --- RESPONSIVE OPTIMIZATIONS --- */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.2rem; }
+            h2 { font-size: 1.7rem; }
+            .glass-card { padding: 25px 15px; }
+            .btn-container { flex-direction: column; gap: 12px; }
+            .btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="topProgressBar"></div>
+    </div>
+
+    <main class="app-container">
+
+        <section id="page1" class="page active">
+            <div class="glass-card">
+                <div class="shield-wrapper">
+                    <div class="shield-pulse"></div>
+                    <i class="fa-solid fa-shield-halved shield-icon"></i>
+                </div>
+                <h1>Cyber Shield Academy</h1>
+                <p class="pulse-question" style="border-color: var(--primary); background: rgba(0, 240, 255, 0.05); font-size: 1.2rem; color: var(--primary);">
+                    <i class="fa-solid fa-bolt"></i> Think Before You Click
+                </p>
+                <p>Welcome, Future Digital Agent! The internet is an incredible playground filled with games, learning, and friends. But just like crossing the street, you need to know the safety rules. Ready to unlock your cyber-security powers?</p>
+                <div class="btn-container">
+                    <button class="btn" onclick="navigate(2)">Start Journey <i class="fa-solid fa-rocket"></i></button>
+                    <button class="btn btn-secondary" onclick="toggleModal(true)">About Project</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="page2" class="page">
+            <div class="glass-card">
+                <h2>Why Cyber Security Matters</h2>
+                <p>Think about everything you do online. From studying to gaming, a massive piece of your life depends on web connectivity! If someone gets hold of your profiles, they can steal your data or lock you out.</p>
+                
+                <div class="grid-layout">
+                    <div class="feature-card">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                        <h3>School Profiles</h3>
+                        <p style="font-size:0.95rem; margin-top:5px;">Your school grades, projects, and learning portals.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-gamepad"></i>
+                        <h3>Gaming Accounts</h3>
+                        <p style="font-size:0.95rem; margin-top:5px;">Your hard-earned high scores, skins, and game saves.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fa-solid fa-comments"></i>
+                        <h3>Social Media</h3>
+                        <p style="font-size:0.95rem; margin-top:5px;">Private conversations with your real-life best friends.</p>
+                    </div>
+                </div>
+
+                <div class="pulse-question">
+                    🤔 How much of your life is currently stored online?
+                </div>
+
+                <div class="btn-container">
+                    <button class="btn btn-secondary" onclick="navigate(1)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                    <button class="btn" onclick="navigate(3)">Meet The Threats <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <section id="page3" class="page">
+            <div class="glass-card">
+                <h2>Meet the Digital Villains</h2>
+                <p>Before you can defeat online traps, you have to know what they look like. Here are the most common tricks hackers use to trap students:</p>
+                
+                <div class="threats-grid">
+                    <div class="threat-card">
+                        <i class="fa-solid fa-fish"></i>
+                        <h3>📧 Phishing Tricked Emails</h3>
+                        <p style="font-size:0.9rem; color:var(--text-muted);">Fake messages pretending to be from companies trying to steal your login credentials.</p>
+                    </div>
+                    <div class="threat-card">
+                        <i class="fa-solid fa-virus"></i>
+                        <h3>🦠 Toxic Malware</h3>
+                        <p style="font-size:0.9rem; color:var(--text-muted);">Sneaky computer files hidden inside free downloads designed to crash devices.</p>
+                    </div>
+                    <div class="threat-card">
+                        <i class="fa-solid fa-masks-theater"></i>
+                        <h3>🎭 Clone Websites</h3>
+                        <p style="font-size:0.9rem; color:var(--text-muted);">Fake copies of login interfaces designed perfectly to intercept passwords.</p>
+                    </div>
+                    <div class="threat-card">
+                        <i class="fa-solid fa-unlock-keyhole"></i>
+                        <h3>🔓 Simple Passwords</h3>
+                        <p style="font-size:0.9rem; color:var(--text-muted);">Easy combinations like "password123" that computers crack instantly.</p>
+                    </div>
+                </div>
+
+                <div class="btn-container">
+                    <button class="btn btn-secondary" onclick="navigate(2)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                    <button class="btn" onclick="navigate(4)">How to Stay Safe <i class="fa-solid fa-shield-halved"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <section id="page4" class="page">
+            <div class="glass-card">
+                <h2>Your Shield Protocol</h2>
+                <p>Becoming un-hackable is straightforward when you apply basic web hygiene habits every single day:</p>
+                
+                <div class="tips-container">
+                    <div class="tip-item">
+                        <div class="tip-icon"><i class="fa-solid fa-key"></i></div>
+                        <div class="tip-text">
+                            <h3>Deploy Strong Passwords</h3>
+                            <p>Mix uppercase letters, complex symbols, and numbers ($mY_P@ss!9). Never repeat them!</p>
+                        </div>
+                    </div>
+                    <div class="tip-item">
+                        <div class="tip-icon"><i class="fa-solid fa-comment-sms"></i></div>
+                        <div class="tip-text">
+                            <h3>Protect OTP Codes</h3>
+                            <p>One-Time Passwords are keys directly into your bank or account. Never share them with anyone.</p>
+                        </div>
+                    </div>
+                    <div class="tip-item">
+                        <div class="tip-icon"><i class="fa-solid fa-link"></i></div>
+                        <div class="tip-text">
+                            <h3>Verify Hyperlinks</h3>
+                            <p>Hover cursor links to inspect spellings carefully before clicking links on notifications.</p>
+                        </div>
+                    </div>
+                    <div class="tip-item">
+                        <div class="tip-icon"><i class="fa-solid fa-download"></i></div>
+                        <div class="tip-text">
+                            <h3>Download from Trusted Sources</h3>
+                            <p>Only download installations through validated ecosystems like Google Play Store or App Store.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-container">
+                    <button class="btn btn-secondary" onclick="navigate(3)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                    <button class="btn" onclick="navigate(5)">Test Real Scenarios <i class="fa-solid fa-gamepad"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <section id="page5" class="page">
+            <div class="glass-card">
+                <h2>Real-Life Simulators</h2>
+                <p>Let's practice your detection training. How would you handle this scenario?</p>
+                
+                <div class="scenario-box">
+                    <div class="scenario-graphic">
+                       POV: You got a Mail from an unknown account saying:-               <br>
+                         Subject: ⚠️ URGENT WINNER SYSTEM SELECTION!!!<br><br>
+                        CONGRATULATIONS! You won ₹50,000 cash rewards! To process transaction instantly click: <u>http://bit.ly/claim-cash-reward-now</u>
+                    </div>
+                    
+                    <p style="text-align: left; font-weight: 600; margin-bottom: 15px; color:#fff;">What is your next operational step?</p>
+                    
+                    <div id="scenarioChoices">
+                        <button class="choice-btn" onclick="checkScenario(false, this)">
+                            <span>Click the link immediately to claim your winnings before it expires!</span>
+                            <i class="fa-regular fa-circle"></i>
+                        </button>
+                        <button class="choice-btn" onclick="checkScenario(true, this)">
+                            <span>Delete the email immediately and report it as a spam/phishing attempt.</span>
+                            <i class="fa-regular fa-circle"></i>
+                        </button>
+                        <button class="choice-btn" onclick="checkScenario(false, this)">
+                            <span>Reply to the sender asking for proof that they are legitimate.</span>
+                            <i class="fa-regular fa-circle"></i>
+                        </button>
+                    </div>
+                    
+                    <div id="scenarioFeedback" class="feedback-text"></div>
+                </div>
+
+                <div class="btn-container">
+                    <button class="btn btn-secondary" onclick="navigate(4)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                    <button class="btn btn-disabled" id="scenarioNextBtn" onclick="navigate(6)">Advance to Final Examination <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+        </section>
+
+        <section id="page6" class="page">
+            <div class="glass-card">
+                <h2>Cyber Safety Verification Quiz</h2>
+                <p>Complete these 3 questions to earn your Digital Safety Badge!</p>
+                
+                <div class="quiz-timeline">
+                    <div class="quiz-step active" id="qStep1"></div>
+                    <div class="quiz-step" id="qStep2"></div>
+                    <div class="quiz-step" id="qStep3"></div>
+                </div>
+
+                <div id="quizContainer">
+                    </div>
+
+                <div class="btn-container" style="margin-top: 20px;">
+                    <button class="btn btn-secondary" onclick="navigate(5)"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="page7" class="page">
+            <div class="glass-card">
+                <div class="badge-container" id="badgeContainer">
+                    </div>
+                <h1 id="resultTitle">Evaluating Status...</h1>
+                <p id="resultDesc">Processing final metrics...</p>
+                
+                <div class="score-display" id="finalScoreText">0 / 3</div>
+                
+                <p style="margin-top:25px; font-style: italic; color: var(--primary);">"A Safe Internet Starts With You."</p>
+
+                <div class="btn-container">
+                    <button class="btn" onclick="resetJourney()"><i class="fa-solid fa-rotate-left"></i> Restart Journey</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div class="modal" id="infoModal">
+        <div class="glass-card" style="max-width: 500px; width: 100%;">
+            <i class="fa-solid fa-circle-info" style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
+            <h3>Exhibition Project Details</h3>
+            <p style="font-size: 1rem; margin-top: 15px; text-align: left;">
+                <strong>Project Title:</strong> Cyber Shield Awareness Platform<br>
+                <strong>Target Audience:</strong> School Students / General Public<br>
+                <strong>Built For:</strong> Interactive Science & Technology Exhibition QR Hub<br><br>
+                Designed using HTML5 canvas arrays, native Javascript logic systems, and CSS glassmorphism layers.
+            </p>
+            <button class="btn" onclick="toggleModal(false)">Return to Deck</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Cyber Shield Academy. Scan & Learn School Technology Project.</p>
+    </footer>
+
+    <script>
+        // --- WEB SYSTEM ROUTING CONTROL ---
+        const totalPages = 7;
+        let currentScore = 0;
+        let currentQuestionIndex = 0;
+
+        function navigate(pageNumber) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            
+            // Show targeted index
+            const targetPage = document.getElementById(`page${pageNumber}`);
+            if(targetPage) targetPage.classList.add('active');
+            
+            // Update Top Progress Bar Position Layout
+            const progressPercent = (pageNumber / totalPages) * 100;
+            document.getElementById('topProgressBar').style.width = `${progressPercent}%`;
+
+            // Trigger Specific Init Engines
+            if(pageNumber === 6) {
+                currentQuestionIndex = 0;
+                renderQuizQuestion();
+            }
+            if(pageNumber === 7) {
+                calculateFinalRankings();
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleModal(show) {
+            const modal = document.getElementById('infoModal');
+            if(show) modal.classList.add('active');
+            else modal.classList.remove('active');
+        }
+
+        // --- SCENARIO HANDLING MECHANICS (PAGE 5) ---
+        function checkScenario(isCorrect, element) {
+            // Disable all option clicks inside this specific card
+            const choices = document.querySelectorAll('#scenarioChoices .choice-btn');
+            choices.forEach(btn => btn.style.pointerEvents = 'none');
+
+            const feedback = document.getElementById('scenarioFeedback');
+            const nextBtn = document.getElementById('scenarioNextBtn');
+
+            if(isCorrect) {
+                element.classList.add('correct');
+                element.querySelector('i').className = "fa-solid fa-circle-check";
+                feedback.innerHTML = `<span style="color: var(--success);"><i class="fa-solid fa-circle-check"></i> Brilliant! Deleting the communication safeguards your structural identities instantly!</span>`;
+            } else {
+                element.classList.add('incorrect');
+                element.querySelector('i').className = "fa-solid fa-circle-xmark";
+                feedback.innerHTML = `<span style="color: var(--error);"><i class="fa-solid fa-triangle-exclamation"></i> Danger alert! Interacting with suspicious URLs installs background payloads.</span>`;
+            }
+
+            nextBtn.classList.remove('btn-disabled');
+        }
+
+        // --- DATA HUB FOR EXAMINATION PROCESS ---
+        const quizDatabase = [
+            {
+                question: "A gaming friend you met online requests your profile OTP password verification code to send you a 'free legendary skin'. What should you do?",
+                answers: [
+                    { text: "Share it instantly. It's just a game code.", correct: false },
+                    { text: "Refuse immediately, stop talking to them, and report to an adult.", correct: true },
+                    { text: "Trade it only if they give their password first.", correct: false }
+                ]
+            },
+            {
+                question: "Your computer screens suddenly lock up displaying a message: 'Your operating system is infected. Download cleaner file here immediately!' What is this?",
+                answers: [
+                    { text: "Helpful system diagnostic alerting tools.", correct: false },
+                    { text: "A Scareware trick trying to get you to download malware.", correct: true },
+                    { text: "A fun pop-up game update warning.", correct: false }
+                ]
+            },
+            {
+                question: "Which password configuration represents the most secure wall against robotic network decryptors?",
+                answers: [
+                    { text: "Alex2012 (Name + Birthyear)", correct: false },
+                    { text: "1234567890 (Sequence structure)", correct: false },
+                    { text: "Tr@ff1c$h1eld! (Mixed cases, special symbols, long format)", correct: true }
+                ]
+            }
+        ];
+
+        function renderQuizQuestion() {
+            // Update Timeline Steps UI
+            for(let i=1; i<=3; i++) {
+                const step = document.getElementById(`qStep${i}`);
+                if(i <= currentQuestionIndex + 1) step.classList.add('active');
+                else step.classList.remove('active');
+            }
+
+            const currentData = quizDatabase[currentQuestionIndex];
+            const container = document.getElementById('quizContainer');
+            
+            let choicesHTML = '';
+            currentData.answers.forEach((ans, idx) => {
+                choicesHTML += `
+                    <button class="choice-btn" onclick="evaluateQuizAnswer(${ans.correct}, this)">
+                        <span>${ans.text}</span>
+                        <i class="fa-regular fa-circle"></i>
+                    </button>
+                `;
+            });
+
+            container.innerHTML = `
+                <div class="scenario-box" style="animation: fadeIn 0.3s ease;">
+                    <p style="font-size: 1.3rem; font-weight:600; color:#fff; text-align:left; margin-bottom:20px;">
+                        Q${currentQuestionIndex + 1}: ${currentData.question}
+                    </p>
+                    <div id="quizChoicesElement">${choicesHTML}</div>
+                    <div id="quizFeedback" class="feedback-text"></div>
+                </div>
+            `;
+        }
+
+        function evaluateQuizAnswer(isCorrect, element) {
+            const choices = document.querySelectorAll('#quizChoicesElement .choice-btn');
+            choices.forEach(btn => btn.style.pointerEvents = 'none');
+
+            const feedback = document.getElementById('quizFeedback');
+            
+            if(isCorrect) {
+                currentScore++;
+                element.classList.add('correct');
+                element.querySelector('i').className = "fa-solid fa-circle-check";
+                feedback.innerHTML = `<span style="color: var(--success);"><i class="fa-solid fa-circle-check"></i> Correct! Excellent decision vector.</span>`;
+            } else {
+                element.classList.add('incorrect');
+                element.querySelector('i').className = "fa-solid fa-circle-xmark";
+                feedback.innerHTML = `<span style="color: var(--error);"><i class="fa-solid fa-circle-xmark"></i> Incorrect. That option compromises safety protocols.</span>`;
+            }
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if(currentQuestionIndex < quizDatabase.length) {
+                    renderQuizQuestion();
+                } else {
+                    navigate(7);
+                }
+            }, 1800);
+        }
+
+        // --- FINAL RENDERING SYSTEMS (PAGE 7) ---
+        function calculateFinalRankings() {
+            const badge = document.getElementById('badgeContainer');
+            const title = document.getElementById('resultTitle');
+            const desc = document.getElementById('resultDesc');
+            const scoreText = document.getElementById('finalScoreText');
+
+            scoreText.innerText = `${currentScore} / 3 Correct Answers`;
+
+            if(currentScore === 3) {
+                badge.innerHTML = `<i class="fa-solid fa-award badge-icon" style="color: #ffd700; filter: drop-shadow(0 0 15px rgba(255,215,0,0.4));"></i>`;
+                title.innerText = "🏆 Cyber Safety Champion!";
+                desc.innerText = "Phenomenal! You scored a perfect points matrix. You possess elite defensive tracking instincts. You are ready to explore the web securely!";
+            } else if(currentScore === 2) {
+                badge.innerHTML = `<i class="fa-solid fa-shield-cat badge-icon" style="color: #c0c0c0; filter: drop-shadow(0 0 15px rgba(192,192,192,0.4));"></i>`;
+                title.innerText = "👍 Certified Tech Sentinel";
+                desc.innerText = "Great job! You know almost all the rules of the road. Watch out for those hidden phishing emails and you'll be bulletproof!";
+            } else {
+                badge.innerHTML = `<i class="fa-solid fa-book-open-reader badge-icon" style="color: #cd7f32; filter: drop-shadow(0 0 15px rgba(205,127,50,0.4));"></i>`;
+                title.innerText = "⚠️ Academy Cadet Explorer";
+                desc.innerText = "The digital space takes practice! Re-scan our tips framework and run the journey matrix again to level up your security shields.";
+            }
+        }
+
+        function resetJourney() {
+            currentScore = 0;
+            currentQuestionIndex = 0;
+            
+            // Clear page 5 states completely
+            const scenarioNextBtn = document.getElementById('scenarioNextBtn');
+            if(scenarioNextBtn) scenarioNextBtn.classList.add('btn-disabled');
+            const scenarioFeedback = document.getElementById('scenarioFeedback');
+            if(scenarioFeedback) scenarioFeedback.innerHTML = '';
+            
+            navigate(1);
+        }
+
+        // --- BACKGROUND MATRIX ABSTRACT ART (CANVAS) ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        const characters = "010101010101101010101010101011100010110";
+        const fontSize = 14;
+        const columns = Math.floor(canvas.width / fontSize) + 1;
+        const drops = Array(columns).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(10, 15, 36, 0.08)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#00f0ff';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = characters.charAt(Math.floor(Math.random() * characters.length));
+                const x = i * fontSize;
+                const y = drops[i] * fontSize;
+
+                ctx.fillText(text, x, y);
+
+                if (y > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 33);
+    </script>
+</body>
+</html>
